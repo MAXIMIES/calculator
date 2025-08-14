@@ -1,6 +1,13 @@
-let number1 = 0;
-let number2 = 0;
+function UserInput (op,num1,num2) {
+    this.op = op;
+    this.num1 = num1;
+    this.num2 = num2; 
+};
+let numbers1 = [];
+let numbers2 = [];
 let operator = '';
+
+let userInputObject = new UserInput
 
 function add(num1, num2){
     return num1 + num2;
@@ -19,54 +26,75 @@ function divide(num1, num2){
 }
 
 function operate(op, num1, num2){
+    let num1joined = parseInt(num1.join(''));
+    let num2joined = parseInt(num2.join(''));
+    //Number(num1joined);
+    //Number(num2joined);
+    console.log(num1joined);
+    console.log(num2joined);
     switch (op) {
-        case '+':
-            add(num1,num2);
+        case 'add':
+            resultToScreen(add(num1joined,num2joined));
             break;
-        case '-':
-            substract(num1,num2);
+        case 'substract':
+            resultToScreen(substract(num1joined,num2joined));
             break;
-        case '*':
-            multiply(num1,num2);
+        case 'multiply':
+            resultToScreen(multiply(num1joined,num2joined));
             break;
-        case '/':
-            divide(num1,num2);
+        case 'divide':
+            resultToScreen(divide(num1joined,num2joined));
             break;        
         default:
             break;
     }
 }
 
-function floorSqrt(n) {
-    
-    // start iteration from 1 until the 
-    // square of a number exceeds n
-    let res = 1;
-    while (res * res <= n) {
-        res++;
-    }
-    
-    // return the largest integer whose 
-    // square is less than or equal to n
-    return res - 1;
+function resultToScreen(result) {
+   let p = document.getElementById("screenP");
+   p.innerText = result;
 }
 
-
-function createNumberButtons(){
-    for (let index = 1; index <= 9; index++) {
-        let button = document.createElement("button");
-        button.className = "button";
-        button.innerText = index;
-        button.style.flex = "1 0 "+(100/(floorSqrt(9)))+"%";
-        let buttonDiv = document.getElementById("buttons");
-        buttonDiv.appendChild(button);
-        
+let numbers = [];
+let buttonsCont = document.getElementById("buttonsCont");
+buttonsCont.addEventListener("click", (event) => {
+    if(event.target.tagName == "BUTTON" && event.target.id != "equals"){
+        if(operator == ''){
+            numbers1.push(event.target.innerText);
+            resultToScreen(numbers1.join(''));
+        }else{
+            numbers2.push(event.target.innerText);
+            resultToScreen(numbers2.join(''));
+        }
     }
-    let button = document.createElement("button");
-        button.className = "button";
-        button.innerText = "0";
-        button.style.flex = "0 0 "+(100/(floorSqrt(9)))+"%";
-        let buttonDiv = document.getElementById("buttons2");
-        buttonDiv.appendChild(button);
-}
+});
+
+let operators = document.getElementById("operators");
+operators.addEventListener("click", (event) => {
+    
+    let operatorInClick = '';
+    if(event.target.tagName == "BUTTON" && event.target.id != "clear"){
+        operatorInClick = event.target.id;
+        console.log(operatorInClick);
+        operator = operatorInClick;
+    }  
+});
+
+let equals = document.getElementById("equals");
+equals.addEventListener("click", () => {
+    console.log("equals");
+    operate(operator, numbers1, numbers2);
+    numbers1 = [];
+    numbers2 = [];
+    operator = '';
+});
+
+let clear = document.getElementById("clear");
+clear.addEventListener("click", () => {
+    console.log("clear");
+    numbers1 = [];
+    numbers2 = [];
+    operator = '';
+    document.getElementById("screenP").innerText=0;
+});
 
