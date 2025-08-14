@@ -77,12 +77,18 @@ body{
     
 }
 .button{
-   flex:1;
-   border-radius: 15px;
-   font-size: 30px;
+    flex:1;
+    border-radius: 15px;
+    font-size: 30px;
+
+    
+
+}
 
 
 
+.button.mousedown{
+    
 }
 
 .bottompanel{

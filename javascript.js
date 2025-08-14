@@ -1,13 +1,8 @@
-function UserInput (op,num1,num2) {
-    this.op = op;
-    this.num1 = num1;
-    this.num2 = num2; 
-};
+
 let numbers1 = [];
 let numbers2 = [];
 let operator = '';
 
-let userInputObject = new UserInput
 
 function add(num1, num2){
     return num1 + num2;
@@ -26,24 +21,31 @@ function divide(num1, num2){
 }
 
 function operate(op, num1, num2){
-    let num1joined = parseInt(num1.join(''));
-    let num2joined = parseInt(num2.join(''));
-    //Number(num1joined);
-    //Number(num2joined);
+    let num1joined = 0;
+    let num2joined = 0;
+    if(Array.isArray(num1) && num1.length>0){
+        num1joined = parseInt(num1.join(''));
+    }else if(Array.isArray(num1) && num1.length==0){
+        num1joined = 0;
+    }else{
+        num1joined = num1;
+    }
+
+    num2joined = parseInt(num2.join(''));
     console.log(num1joined);
     console.log(num2joined);
     switch (op) {
         case 'add':
-            resultToScreen(add(num1joined,num2joined));
+            return add(num1joined,num2joined);
             break;
         case 'substract':
-            resultToScreen(substract(num1joined,num2joined));
+            return substract(num1joined,num2joined);
             break;
         case 'multiply':
-            resultToScreen(multiply(num1joined,num2joined));
+            return multiply(num1joined,num2joined);
             break;
         case 'divide':
-            resultToScreen(divide(num1joined,num2joined));
+            return divide(num1joined,num2joined);
             break;        
         default:
             break;
@@ -53,6 +55,12 @@ function operate(op, num1, num2){
 function resultToScreen(result) {
    let p = document.getElementById("screenP");
    p.innerText = result;
+}
+
+function clearData(){
+    numbers1 = [];
+    numbers2 = [];
+    operator = '';
 }
 
 let numbers = [];
@@ -71,7 +79,6 @@ buttonsCont.addEventListener("click", (event) => {
 
 let operators = document.getElementById("operators");
 operators.addEventListener("click", (event) => {
-    
     let operatorInClick = '';
     if(event.target.tagName == "BUTTON" && event.target.id != "clear"){
         operatorInClick = event.target.id;
@@ -83,18 +90,18 @@ operators.addEventListener("click", (event) => {
 let equals = document.getElementById("equals");
 equals.addEventListener("click", () => {
     console.log("equals");
-    operate(operator, numbers1, numbers2);
-    numbers1 = [];
-    numbers2 = [];
-    operator = '';
+
+    numbers1 = operate(operator, numbers1, numbers2);
+    numbers2=[];
+    operator='';
+    resultToScreen(numbers1);
+    
 });
 
 let clear = document.getElementById("clear");
 clear.addEventListener("click", () => {
     console.log("clear");
-    numbers1 = [];
-    numbers2 = [];
-    operator = '';
+    clearData();
     document.getElementById("screenP").innerText=0;
 });
 
