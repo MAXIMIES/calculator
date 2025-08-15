@@ -203,7 +203,7 @@ equals.addEventListener("click", () => {
 
 let clear = document.getElementById("clear");
 clear.addEventListener("click", () => {
-    clearData(numbers1,numbers2,operate);
+    clearData();
     document.getElementById("screenP").innerText=0;
     disableTheDot(false);
 });
@@ -220,6 +220,9 @@ document.addEventListener("keydown", (KeyboardEvent) => {
             break;
         case "c":
             clearData();
+            disableTheDot(false);
+            document.getElementById("screenP").innerText=0;
+            console.log(numbers1 + ", "+ numbers2+", "+operator);
             break;    
         case "+":
             newOperator = "add";
