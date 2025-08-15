@@ -4,6 +4,7 @@ let numbers2 = [];
 let operator = '';
 let numbers = [];
 let zero = [0];
+let resultDoneBoolean = false;
 
 
 function add(num1, num2){
@@ -75,7 +76,9 @@ function clearData(){
     numbers1 = [];
     numbers2 = [];
     operator = '';
+    
 }
+
 
 function backspace(array){
     console.log(array);
@@ -87,28 +90,34 @@ function backspace(array){
 
 function numberInput(array, target) {
     if(target.id == "backspace"){
-                backspace(array);
-                if(isEmpty(array)){
+        backspace(array);
+        if(isEmpty(array)){
                     resultToScreen(zero);
-                }else{
+        }else{
                     resultToScreen(array);
                     disableTheDot(isThereADot(array));
-                }
-            }else{
-                array.push(target.innerText);
-                resultToScreen(array);
-            }
+        }
+    }else{
+        array.push(target.innerText);
+        resultToScreen(array);
+    }
 }
 
 function arrayChooser(op, array1, array2, target){
-    if(target.id== "dot"){
+    if(target.id == "dot"){
             disableTheDot(true);
         }
+    if(resultDoneBoolean==true && op == ''){
+        array1.pop();
+        resultDoneBoolean=false;
+        numberInput(array1, target);
+    }else{    
     if(op == ''){
             numberInput(array1, target);
         }else{
             numberInput(array2, target);
         }
+    }
 }
 
 function numberInputForKey(array, key) {
@@ -128,36 +137,39 @@ function numberInputForKey(array, key) {
 }
 
 function arrayChooserForKey(op, array1, array2, key){
-    console.log("key acfk "+key);
     if(key == "."){
             disableTheDot(true);
         }
-      
+    if(resultDoneBoolean==true && op == ''){
+        console.log("in hurr " + array1);
+        array1.pop();
+        resultDoneBoolean=false;
+        console.log(array1);
+        numberInputForKey(array1, key);
+    }else{      
         if(op == ''){
             if(isThereADot(array1) && key == "."){
-
             }else{
-                console.log("arr1");
                 numberInputForKey(array1, key);
             }
         }else{
             if(isThereADot(array2)  && key == "."){
-
             }else{    
-                console.log("arr2");
                 numberInputForKey(array2, key);
             }
         }
-    
+    }
 }
 
 function equalsFunc(op, array1, array2){
     let result =[];
-    result.push(operate(operator, numbers1, numbers2));
+    result.push(operate(op, array1, array2));
     clearData();
     resultToScreen(result);
     numbers1.push(result);
     disableTheDot(false);
+    resultDoneBoolean=true;
+
 }
 
 let buttonsCont = document.getElementById("buttonsCont");
@@ -173,52 +185,88 @@ operators.addEventListener("click", (event) => {
     let operatorInClick = '';
     if(event.target.tagName == "BUTTON" && event.target.id != "clear" && event.target.id != "backspace" && event.target.id != "equals"){
         operatorInClick = event.target.id;
-        operator = operatorInClick;
-        disableTheDot(false);
+        if(operator == '' || numbers2.length === 0){
+            operator = operatorInClick;
+            disableTheDot(false);
+        }else{
+            equalsFunc(operator,numbers1,numbers2);
+            //operator = operatorInClick;
+        }
     }  
 });
 
 let equals = document.getElementById("equals");
 equals.addEventListener("click", () => {
     equalsFunc(operator,numbers1,numbers2);
+    resultDoneBoolean = true;
 });
 
 let clear = document.getElementById("clear");
 clear.addEventListener("click", () => {
-    clearData();
+    clearData(numbers1,numbers2,operate);
     document.getElementById("screenP").innerText=0;
     disableTheDot(false);
 });
 
 document.addEventListener("keydown", (KeyboardEvent) => {
     console.log("KEY: "+KeyboardEvent.key)
-    switch (KeyboardEvent.key) {
+    let key = KeyboardEvent.key;
+    let newOperator = '';
+    switch (key) {
         case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': case '9': case '0':
             
         case "Backspace":
-            arrayChooserForKey(operator, numbers1, numbers2, KeyboardEvent.key);
+            arrayChooserForKey(operator, numbers1, numbers2, key);
             break;
         case "c":
             clearData();
             break;    
         case "+":
-            operator = "add";
+            newOperator = "add";
+            if(operator == '' || numbers2.length === 0){
+                operator = newOperator;
+                disableTheDot(false);
+            }else{
+                equalsFunc(operator,numbers1,numbers2);
+                
+            }
             break;
         case "*":
-            operator = "multiply";
+            newOperator = "multiply";
+            if(operator == '' || numbers2.length === 0){
+                operator = newOperator;
+                disableTheDot(false);
+            }else{
+                equalsFunc(operator,numbers1,numbers2);
+                operator = newOperator;
+            }
             break;
         case "-":
-            operator = "substract";
+            newOperator = "substract";
+            if(operator == '' || numbers2.length === 0){
+                operator = newOperator;
+                disableTheDot(false);
+            }else{
+                equalsFunc(operator,numbers1,numbers2);
+                operator = newOperator;
+            }
             break;
         case "/":
-            operator = "divide";
+            newOperator = "divide";
+            if(operator == '' || numbers2.length === 0){
+                operator = newOperator;
+                disableTheDot(false);
+            }else{
+                equalsFunc(operator,numbers1,numbers2);
+                operator = newOperator;
+            }
             break;
         case ",":
             arrayChooserForKey(operator, numbers1, numbers2, ".");
             break;
         case "Enter":
             console.log("EQUALS ====");
-            equalsFunc(operator, numbers1,numbers2);
+            equalsFunc(operator, numbers1, numbers2);
             break;                                                    
         default:
             console.log("default");
