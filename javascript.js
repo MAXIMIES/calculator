@@ -2,6 +2,8 @@
 let numbers1 = [];
 let numbers2 = [];
 let operator = '';
+let numbers = [];
+let zero = [0];
 
 
 function add(num1, num2){
@@ -24,14 +26,14 @@ function operate(op, num1, num2){
     let num1joined = 0;
     let num2joined = 0;
     if(Array.isArray(num1) && num1.length>0){
-        num1joined = parseInt(num1.join(''));
+        num1joined = parseFloat(num1.join(''));
     }else if(Array.isArray(num1) && num1.length==0){
         num1joined = 0;
     }else{
         num1joined = num1;
     }
 
-    num2joined = parseInt(num2.join(''));
+    num2joined = parseFloat(num2.join(''));
     console.log(num1joined);
     console.log(num2joined);
     switch (op) {
@@ -52,9 +54,21 @@ function operate(op, num1, num2){
     }
 }
 
+function isThereADot(array){
+    return array.includes(".");   
+}
+
+function disableTheDot(boolean){
+    document.getElementById("dot").disabled = boolean;
+}
+
+function isEmpty(array) {
+  return Array.isArray(array) && array.length === 0
+}
+
 function resultToScreen(result) {
    let p = document.getElementById("screenP");
-   p.innerText = result;
+   p.innerText = result.join('');
 }
 
 function clearData(){
@@ -63,45 +77,154 @@ function clearData(){
     operator = '';
 }
 
-let numbers = [];
+function backspace(array){
+    console.log(array);
+    if(array.length != 0){
+        array.pop();
+    }
+    console.log(array);
+}
+
+function numberInput(array, target) {
+    if(target.id == "backspace"){
+                backspace(array);
+                if(isEmpty(array)){
+                    resultToScreen(zero);
+                }else{
+                    resultToScreen(array);
+                    disableTheDot(isThereADot(array));
+                }
+            }else{
+                array.push(target.innerText);
+                resultToScreen(array);
+            }
+}
+
+function arrayChooser(op, array1, array2, target){
+    if(target.id== "dot"){
+            disableTheDot(true);
+        }
+    if(op == ''){
+            numberInput(array1, target);
+        }else{
+            numberInput(array2, target);
+        }
+}
+
+function numberInputForKey(array, key) {
+    console.log("key inp "+ key);
+    if(key == "Backspace"){
+                backspace(array);
+                if(isEmpty(array)){
+                    resultToScreen(zero);
+                }else{
+                    resultToScreen(array);
+                    disableTheDot(isThereADot(array));
+                }
+            }else{
+                array.push(key);
+                resultToScreen(array);
+            }
+}
+
+function arrayChooserForKey(op, array1, array2, key){
+    console.log("key acfk "+key);
+    if(key == "."){
+            disableTheDot(true);
+        }
+      
+        if(op == ''){
+            if(isThereADot(array1) && key == "."){
+
+            }else{
+                console.log("arr1");
+                numberInputForKey(array1, key);
+            }
+        }else{
+            if(isThereADot(array2)  && key == "."){
+
+            }else{    
+                console.log("arr2");
+                numberInputForKey(array2, key);
+            }
+        }
+    
+}
+
+function equalsFunc(op, array1, array2){
+    let result =[];
+    result.push(operate(operator, numbers1, numbers2));
+    clearData();
+    resultToScreen(result);
+    numbers1.push(result);
+    disableTheDot(false);
+}
+
 let buttonsCont = document.getElementById("buttonsCont");
 buttonsCont.addEventListener("click", (event) => {
-    if(event.target.tagName == "BUTTON" && event.target.id != "equals"){
-        if(operator == ''){
-            numbers1.push(event.target.innerText);
-            resultToScreen(numbers1.join(''));
-        }else{
-            numbers2.push(event.target.innerText);
-            resultToScreen(numbers2.join(''));
-        }
+    if(event.target.tagName == "BUTTON"){
+        
+        arrayChooser(operator, numbers1, numbers2, event.target)
     }
 });
 
 let operators = document.getElementById("operators");
 operators.addEventListener("click", (event) => {
     let operatorInClick = '';
-    if(event.target.tagName == "BUTTON" && event.target.id != "clear"){
+    if(event.target.tagName == "BUTTON" && event.target.id != "clear" && event.target.id != "backspace" && event.target.id != "equals"){
         operatorInClick = event.target.id;
-        console.log(operatorInClick);
         operator = operatorInClick;
+        disableTheDot(false);
     }  
 });
 
 let equals = document.getElementById("equals");
 equals.addEventListener("click", () => {
-    console.log("equals");
-
-    numbers1 = operate(operator, numbers1, numbers2);
-    numbers2=[];
-    operator='';
-    resultToScreen(numbers1);
-    
+    equalsFunc(operator,numbers1,numbers2);
 });
 
 let clear = document.getElementById("clear");
 clear.addEventListener("click", () => {
-    console.log("clear");
     clearData();
     document.getElementById("screenP").innerText=0;
+    disableTheDot(false);
 });
+
+document.addEventListener("keydown", (KeyboardEvent) => {
+    console.log("KEY: "+KeyboardEvent.key)
+    switch (KeyboardEvent.key) {
+        case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': case '9': case '0':
+            
+        case "Backspace":
+            arrayChooserForKey(operator, numbers1, numbers2, KeyboardEvent.key);
+            break;
+        case "c":
+            clearData();
+            break;    
+        case "+":
+            operator = "add";
+            break;
+        case "*":
+            operator = "multiply";
+            break;
+        case "-":
+            operator = "substract";
+            break;
+        case "/":
+            operator = "divide";
+            break;
+        case ",":
+            arrayChooserForKey(operator, numbers1, numbers2, ".");
+            break;
+        case "Enter":
+            console.log("EQUALS ====");
+            equalsFunc(operator, numbers1,numbers2);
+            break;                                                    
+        default:
+            console.log("default");
+
+    }
+});
+
+
 
