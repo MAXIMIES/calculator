@@ -35,8 +35,6 @@ function operate(op, num1, num2){
     }
 
     num2joined = parseFloat(num2.join(''));
-    console.log(num1joined);
-    console.log(num2joined);
     switch (op) {
         case 'add':
             return add(num1joined,num2joined);
@@ -73,19 +71,24 @@ function resultToScreen(result) {
 }
 
 function clearData(){
-    numbers1 = [];
-    numbers2 = [];
+    numbers1.length = 0;
+    numbers2.length = 0;
+    operator = '';
+    
+}
+
+function clearDataInScope(array1, array2, op){
+    numbers1.length = 0;
+    numbers2.length = 0;
     operator = '';
     
 }
 
 
 function backspace(array){
-    console.log(array);
     if(array.length != 0){
         array.pop();
     }
-    console.log(array);
 }
 
 function numberInput(array, target) {
@@ -121,7 +124,6 @@ function arrayChooser(op, array1, array2, target){
 }
 
 function numberInputForKey(array, key) {
-    console.log("key inp "+ key);
     if(key == "Backspace"){
                 backspace(array);
                 if(isEmpty(array)){
@@ -141,10 +143,8 @@ function arrayChooserForKey(op, array1, array2, key){
             disableTheDot(true);
         }
     if(resultDoneBoolean==true && op == ''){
-        console.log("in hurr " + array1);
         array1.pop();
         resultDoneBoolean=false;
-        console.log(array1);
         numberInputForKey(array1, key);
     }else{      
         if(op == ''){
@@ -164,9 +164,9 @@ function arrayChooserForKey(op, array1, array2, key){
 function equalsFunc(op, array1, array2){
     let result =[];
     result.push(operate(op, array1, array2));
-    clearData();
+    clearDataInScope(array1, array2, op);
     resultToScreen(result);
-    numbers1.push(result);
+    array1.push(result);
     disableTheDot(false);
     resultDoneBoolean=true;
 
@@ -190,7 +190,7 @@ operators.addEventListener("click", (event) => {
             disableTheDot(false);
         }else{
             equalsFunc(operator,numbers1,numbers2);
-            //operator = operatorInClick;
+            operator = operatorInClick;
         }
     }  
 });
@@ -209,7 +209,6 @@ clear.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (KeyboardEvent) => {
-    console.log("KEY: "+KeyboardEvent.key)
     let key = KeyboardEvent.key;
     let newOperator = '';
     switch (key) {
@@ -222,7 +221,6 @@ document.addEventListener("keydown", (KeyboardEvent) => {
             clearData();
             disableTheDot(false);
             document.getElementById("screenP").innerText=0;
-            console.log(numbers1 + ", "+ numbers2+", "+operator);
             break;    
         case "+":
             newOperator = "add";
@@ -231,7 +229,7 @@ document.addEventListener("keydown", (KeyboardEvent) => {
                 disableTheDot(false);
             }else{
                 equalsFunc(operator,numbers1,numbers2);
-                
+                operator = newOperator;
             }
             break;
         case "*":
@@ -268,8 +266,7 @@ document.addEventListener("keydown", (KeyboardEvent) => {
             arrayChooserForKey(operator, numbers1, numbers2, ".");
             break;
         case "Enter":
-            console.log("EQUALS ====");
-            equalsFunc(operator, numbers1, numbers2);
+                equalsFunc(operator,numbers1,numbers2);
             break;                                                    
         default:
             console.log("default");
