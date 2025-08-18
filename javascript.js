@@ -267,6 +267,7 @@ document.addEventListener("keydown", (KeyboardEvent) => {
             break;
         case "Enter":
                 equalsFunc(operator,numbers1,numbers2);
+                resultDoneBoolean = true;
             break;                                                    
         default:
             console.log("default");
